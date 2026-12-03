@@ -1,0 +1,245 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* MammoAI Design System — Medical AI Theme */
+
+@layer base {
+  :root {
+    /* Backgrounds */
+    --background: 210 30% 98%;
+    --foreground: 215 30% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 30% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 30% 15%;
+
+    /* Medical Blue — trustworthy, clinical */
+    --primary: 211 72% 42%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Soft blue-gray secondary */
+    --secondary: 210 30% 94%;
+    --secondary-foreground: 215 30% 25%;
+
+    --muted: 210 25% 95%;
+    --muted-foreground: 215 18% 50%;
+
+    --accent: 199 85% 42%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 54%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 22% 88%;
+    --input: 210 22% 92%;
+    --ring: 211 72% 42%;
+
+    --radius: 0.625rem;
+
+    /* Status colors */
+    --success: 152 62% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 90% 50%;
+    --warning-foreground: 0 0% 100%;
+    --info: 205 80% 50%;
+    --info-foreground: 0 0% 100%;
+
+    /* Medical surface tints */
+    --surface-blue: 210 60% 97%;
+    --surface-green: 152 40% 96%;
+    --surface-amber: 38 60% 97%;
+    --surface-red: 0 60% 97%;
+
+    /* Chart colors */
+    --chart-1: 211 72% 42%;
+    --chart-2: 199 85% 42%;
+    --chart-3: 152 62% 38%;
+    --chart-4: 38 90% 50%;
+    --chart-5: 0 72% 54%;
+
+    /* Sidebar */
+    --sidebar-background: 210 40% 97%;
+    --sidebar-foreground: 215 30% 25%;
+    --sidebar-primary: 211 72% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 92%;
+    --sidebar-accent-foreground: 215 30% 20%;
+    --sidebar-border: 210 25% 88%;
+    --sidebar-ring: 211 72% 48%;
+  }
+
+  .dark {
+    --background: 215 35% 10%;
+    --foreground: 210 20% 94%;
+    --card: 215 32% 13%;
+    --card-foreground: 210 20% 94%;
+    --popover: 215 32% 13%;
+    --popover-foreground: 210 20% 94%;
+    --primary: 211 72% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 25% 20%;
+    --secondary-foreground: 210 20% 88%;
+    --muted: 215 25% 18%;
+    --muted-foreground: 215 15% 60%;
+    --accent: 199 85% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 25% 22%;
+    --input: 215 25% 22%;
+    --ring: 211 72% 55%;
+    --sidebar-background: 215 40% 8%;
+    --sidebar-foreground: 210 20% 88%;
+    --sidebar-primary: 211 72% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 215 30% 15%;
+    --sidebar-accent-foreground: 210 20% 95%;
+    --sidebar-border: 215 30% 14%;
+    --sidebar-ring: 211 72% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Medical card surface */
+  .card-medical {
+    @apply bg-card rounded-xl border border-border shadow-sm;
+  }
+
+  /* Status badge utilities */
+  .badge-success {
+    @apply bg-[hsl(var(--surface-green))] text-[hsl(var(--success))] border border-[hsl(152_40%_80%)];
+  }
+
+  .badge-warning {
+    @apply bg-[hsl(var(--surface-amber))] text-[hsl(38_80%_35%)] border border-[hsl(38_60%_75%)];
+  }
+
+  .badge-danger {
+    @apply bg-[hsl(var(--surface-red))] text-[hsl(var(--destructive))] border border-[hsl(0_60%_80%)];
+  }
+
+  .badge-info {
+    @apply bg-[hsl(var(--surface-blue))] text-[hsl(var(--primary))] border border-[hsl(210_60%_80%)];
+  }
+
+  /* Gradient for hero */
+  .hero-gradient {
+    background: linear-gradient(135deg, hsl(210 60% 97%) 0%, hsl(199 70% 94%) 50%, hsl(210 30% 98%) 100%);
+  }
+
+  /* Sidebar gradient */
+  .sidebar-gradient {
+  background: linear-gradient(
+    180deg,
+    hsl(var(--sidebar-background)) 0%,
+    hsl(var(--sidebar-accent)) 100%
+  );
+}
+
+  /* Scan result card highlight */
+  .result-highlight {
+    @apply border-l-4 pl-4;
+  }
+}
+
+/* Scroll reveal animation base */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes reveal-fade {
+  from { opacity: 0; filter: blur(3px); }
+  to   { opacity: 1; filter: blur(0); }
+}
+
+@keyframes scan-line {
+  0%   { transform: translateY(0%); opacity: 0.7; }
+  50%  { opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0.7; }
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(0.9); opacity: 0.6; }
+  70%  { transform: scale(1.15); opacity: 0; }
+  100% { transform: scale(0.9); opacity: 0; }
+}
+
+@keyframes dash-progress {
+  from { stroke-dashoffset: 283; }
+  to   { stroke-dashoffset: var(--dash-offset, 70); }
+}
+
+.animate-reveal-up {
+  animation: reveal-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-reveal-fade {
+  animation: reveal-fade 0.5s ease-out forwards;
+}
+
+.animate-scan-line {
+  animation: scan-line 2.5s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+/* Staggered children */
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 80ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 160ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 240ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 320ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 400ms; }
+
+/* Hover effects */
+.hover-lift {
+  @apply transition-all duration-200;
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px hsl(211 72% 42% / 0.12);
+}
+
+/* Table row hover */
+.table-row-hover:hover {
+  @apply bg-secondary/60 cursor-pointer;
+}
+
+

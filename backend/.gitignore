@@ -1,0 +1,39 @@
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Firebase credentials
+firebase/serviceAccountKey.json
+
+# Python virtual environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Patient data and generated files
+uploads/
+exports/
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+
+# Temporary files
+*.tmp
+*.log
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
