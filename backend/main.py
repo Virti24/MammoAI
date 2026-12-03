@@ -4,6 +4,10 @@ import shutil
 from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 import tensorflow as tf
+# Reduce TensorFlow resource usage on Render
+tf.config.set_visible_devices([], "GPU")
+tf.config.threading.set_intra_op_parallelism_threads(1)
+tf.config.threading.set_inter_op_parallelism_threads(1)
 import numpy as np
 from PIL import Image
 from tensorflow.keras.applications.densenet import preprocess_input
