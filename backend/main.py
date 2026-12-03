@@ -1,8 +1,10 @@
 import cv2
 import os
-import shutil
 from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
+import os
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 import tensorflow as tf
 # Reduce TensorFlow resource usage on Render
 tf.config.set_visible_devices([], "GPU")
@@ -14,7 +16,6 @@ from tensorflow.keras.applications.densenet import preprocess_input
 from sqlalchemy import create_engine, text
 from datetime import datetime, timedelta
 from fastapi.responses import StreamingResponse, FileResponse
-import pandas as pd
 import io
 from supabase import create_client
 from dotenv import load_dotenv
@@ -31,7 +32,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 load_dotenv()
 # Firebase Admin initialization
-# Firebase Admin initialization
+
 if not firebase_admin._apps:
     firebase_credentials = os.getenv("FIREBASE_SERVICE_ACCOUNT")
 
@@ -98,11 +99,11 @@ app.add_middleware(
 )
 
 # Load model once when server starts
-model = tf.keras.models.load_model("breast_cancer_model.h5")
+model = tf.keras.models.load_model("breast_cancer_model.h5", compile=False)
 print("Input shape:", model.input_shape)
 print("Output shape:", model.output_shape)
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def home():
     return {"message": "MammoAI Backend Running"}
 
@@ -221,8 +222,8 @@ async def predict(
                     raise ValueError("Image format mismatch")
 
                 # Limit image dimensions to prevent excessive memory use
-                if img.width * img.height > 50_000_000:
-                    raise ValueError("Image dimensions are too large")
+                if img.width * img.height > 25_000_000:
+                 raise ValueError("Image dimensions are too large")
 
                 img.verify()
 
@@ -238,6 +239,7 @@ async def predict(
             status_code=400,
             detail="Invalid, unsupported or oversized image. Please upload a valid JPEG or PNG."
         )
+    image.thumbnail((1024, 1024))
 
 
     # 4. Check whether image is grayscale-like
@@ -265,12 +267,12 @@ async def predict(
     # 6. Resize for model
     image = image.resize((224, 224))
 
-    img = np.array(image, dtype=np.float32)
+    img = np.array(image).astype(np.int16)
     img = preprocess_input(img)
     img = np.expand_dims(img, axis=0)
 
     # 7. Model prediction
-    prediction_value = float(model.predict(img, verbose=0)[0][0])
+    prediction_value = float(model(img, training=False).numpy()[0][0])
     print("Raw model output:", prediction_value)
 
     if prediction_value >= 0.5:
@@ -303,7 +305,7 @@ async def predict(
             }
         ]
 
-    status = "Alert" if result == "Cancer" else "Cleared"
+    report_status = "Alert" if result == "Cancer" else "Cleared"
 
     # 9. Upload image to Supabase Storage
     storage_path = filename
@@ -362,7 +364,7 @@ async def predict(
                 "image_path": storage_path,
                 "quality": "Good",
                 "density": "N/A",
-                "status": status
+                "status": report_status
             }
         )
 
@@ -618,6 +620,7 @@ def dashboard(
 def export_reports(
     decoded_token: dict = Depends(verify_firebase_token)
 ):
+    import pandas as pd
     firebase_uid = decoded_token.get("uid")
 
     if not firebase_uid:
