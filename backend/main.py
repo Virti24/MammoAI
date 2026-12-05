@@ -239,7 +239,7 @@ async def predict(
 
                 # Limit image dimensions to prevent excessive memory use
                 if img.width * img.height > 25_000_000:
-                 raise ValueError("Image dimensions are too large")
+                    raise ValueError("Image dimensions are too large")
 
                 img.verify()
 
@@ -247,13 +247,15 @@ async def predict(
             with Image.open(filepath) as img:
                 image = img.convert("RGB")
 
-    except Exception:
+    except Exception as e:
+        print("IMAGE VALIDATION ERROR:", repr(e))
+
         if os.path.exists(filepath):
             os.remove(filepath)
 
         raise HTTPException(
             status_code=400,
-            detail="Invalid, unsupported or oversized image. Please upload a valid JPEG or PNG."
+            detail=f"Image validation failed: {str(e)}"
         )
     image.thumbnail((1024, 1024))
 
