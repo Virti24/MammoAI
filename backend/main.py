@@ -2,21 +2,11 @@ import cv2
 import os
 from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
-import os
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
-os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
-import tensorflow as tf
-# Reduce TensorFlow resource usage on Render
-tf.config.set_visible_devices([], "GPU")
-tf.config.threading.set_intra_op_parallelism_threads(1)
-tf.config.threading.set_inter_op_parallelism_threads(1)
-import numpy as np
-from PIL import Image
-from tensorflow.keras.applications.densenet import preprocess_input
 from sqlalchemy import create_engine, text
 from datetime import datetime, timedelta
 from fastapi.responses import StreamingResponse, FileResponse
 import io
+import numpy as np
 from supabase import create_client
 from dotenv import load_dotenv
 import os
@@ -31,6 +21,10 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 load_dotenv()
+def preprocess_densenet_input(img):
+    img = img.astype(np.float32)
+    img = img / 127.5 - 1.0
+    return img
 # Firebase Admin initialization
 
 if not firebase_admin._apps:
@@ -39,6 +33,16 @@ if not firebase_admin._apps:
     if firebase_credentials:
         import json
         cred = credentials.Certificate(json.loads(firebase_credentials))
+
+    elif os.getenv("FIREBASE_PRIVATE_KEY"):
+        cred = credentials.Certificate({
+            "type": "service_account",
+            "project_id": os.getenv("FIREBASE_PROJECT_ID"),
+            "private_key": os.getenv("FIREBASE_PRIVATE_KEY").replace("\\n", "\n"),
+            "client_email": os.getenv("FIREBASE_CLIENT_EMAIL"),
+            "token_uri": "https://oauth2.googleapis.com/token",
+        })
+
     else:
         cred = credentials.Certificate("firebase/serviceAccountKey.json")
 
@@ -99,9 +103,21 @@ app.add_middleware(
 )
 
 # Load model once when server starts
-model = tf.keras.models.load_model("breast_cancer_model.h5", compile=False)
-print("Input shape:", model.input_shape)
-print("Output shape:", model.output_shape)
+# Load TFLite model once when server starts
+from ai_edge_litert.interpreter import Interpreter
+
+interpreter = Interpreter(
+    model_path="breast_cancer_model.tflite"
+)
+
+interpreter.allocate_tensors()
+
+input_details = interpreter.get_input_details()
+output_details = interpreter.get_output_details()
+
+print("TFLite model loaded successfully!")
+print("Input shape:", input_details[0]["shape"])
+print("Output shape:", output_details[0]["shape"])
 
 @app.api_route("/", methods=["GET", "HEAD"])
 def home():
@@ -268,11 +284,16 @@ async def predict(
     image = image.resize((224, 224))
 
     img = np.array(image).astype(np.int16)
-    img = preprocess_input(img)
+    img = preprocess_densenet_input(img)
     img = np.expand_dims(img, axis=0)
 
     # 7. Model prediction
-    prediction_value = float(model(img, training=False).numpy()[0][0])
+    interpreter.set_tensor(input_details[0]["index"], img.astype(np.float32))
+    interpreter.invoke()
+
+    prediction_value = float(
+        interpreter.get_tensor(output_details[0]["index"])[0][0]
+    )
     print("Raw model output:", prediction_value)
 
     if prediction_value >= 0.5:
