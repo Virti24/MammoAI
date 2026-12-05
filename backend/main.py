@@ -10,6 +10,7 @@ import numpy as np
 from supabase import create_client
 from dotenv import load_dotenv
 import os
+from PIL import Image
 import warnings
 import firebase_admin
 from firebase_admin import credentials, auth
